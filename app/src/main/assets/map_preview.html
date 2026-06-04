@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>EASY 모드 전체 맵 미리보기</title>
+    <!-- Babylon.js 로드 -->
+    <script src="https://cdn.babylonjs.com/babylon.js"></script>
+    <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #111; }
+        #canvas-container { width: 100%; height: 100%; touch-action: none; outline: none; }
+        #info { position: absolute; top: 20px; left: 20px; color: white; font-family: sans-serif; background: rgba(0,0,0,0.7); padding: 15px; border-radius: 8px; border: 1px solid #00FFFF; z-index: 10; pointer-events: none; }
+        h2 { margin: 0 0 10px 0; color: #00FFFF; }
+        p { margin: 0; font-size: 14px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h2>EASY 맵 전체 미리보기</h2>
+        <p>1. <b>우클릭 후 드래그</b>하여 상하좌우로 이동(패닝)할 수 있습니다.</p>
+        <p>2. <b>좌클릭 후 드래그</b>하여 360도로 화면을 회전시킬 수 있습니다.</p>
+        <p>3. <b>마우스 휠</b>을 위아래로 굴려 확대/축소할 수 있습니다.</p>
+        <p>4. <b>지름길 차단 벽</b>은 다리 건너편인 내리막길 직후(Z: -24)에 있습니다.</p>
+        <p>5. <b>VIP 주차장</b>은 길 끝자락(Z: -80)에 있습니다.</p>
+    </div>
+    
+    <div id="canvas-container"></div>
+    
+    <!-- game.js 로드 -->
+    <script src="game.js"></script>
+    
+    <script>
+        // 1. 엔진 및 씬 초기화 (game.js의 initBabylon 함수 재사용)
+        initBabylon();
+        
+        // 2. EASY 모드 맵 빌드 (차량 로드 제외, 맵과 주차장만 로드)
+        currentDifficulty = 'EASY';
+        buildMap('EASY');
+        
+        // 3. 자유 시점 카메라 생성 (기본적으로 맵 전체를 내려다보는 각도)
+        const canvas = document.getElementById('renderCanvas');
+        camera = new BABYLON.ArcRotateCamera("ArcCam", Math.PI / 4, Math.PI / 3, 150, new BABYLON.Vector3(0, 0, -20), scene);
+        camera.attachControl(canvas, true);
+        camera.wheelPrecision = 15;
+        camera.panningSensibility = 50; // 우클릭 패닝 감도 조절
+        
+        // 4. 렌더링 루프 실행
+        engine.runRenderLoop(() => {
+            scene.render();
+        });
+        
+        // 화면 리사이즈 처리
+        window.addEventListener("resize", function () {
+            engine.resize();
+        });
+    </script>
+</body>
+</html>
